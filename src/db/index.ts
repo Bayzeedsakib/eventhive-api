@@ -17,9 +17,8 @@ export const InitDB = async () => {
     role VARCHAR(20) NOT NULL DEFAULT 'attendee'
         CHECK (role IN ('attendee', 'organizer')),
     
-    is_active BOOLEAN DEFAULT true,
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
     )           
 `);
 
@@ -33,7 +32,7 @@ export const InitDB = async () => {
     description TEXT NOT NULL,
     category VARCHAR(100) NOT NULL,
 
-    date TIMESTAMP NOT NULL,
+    date TIMESTAMPTZ NOT NULL,
     location VARCHAR(255) NOT NULL,
 
     total_seats INTEGER NOT NULL
@@ -52,8 +51,8 @@ export const InitDB = async () => {
         REFERENCES users(id)
         ON DELETE RESTRICT,
 
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
   );
 
 `);
@@ -80,8 +79,8 @@ export const InitDB = async () => {
     status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
         CHECK (status IN ('confirmed', 'cancelled')),
 
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
  );
 
     
@@ -89,6 +88,7 @@ export const InitDB = async () => {
 
     console.log("Database connected");
   } catch (error) {
-    console.log("error");
+    console.error(error);
+    process.exit(1);
   }
 };
