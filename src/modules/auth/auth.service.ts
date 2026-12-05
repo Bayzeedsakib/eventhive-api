@@ -2,16 +2,21 @@ import { pool } from "../../db";
 import bcrypt from "bcryptjs";
 import AppError from "../../utils/AppError";
 import { USER_ROLE } from "../../types/index";
-import { ISignup } from "./auth.interface";
+import { ILogin, ISignup } from "./auth.interface";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import config from "../../Config/index";
+import { Result } from "pg";
 
 const userSignupFromDB = async (payload: ISignup) => {
   // 1. Guard against a missing body
   // 2. Validate name, email, password: each must be a non-empty string -> else AppError 400
   // 3. Validate role: if provided, must be "attendee" or "organizer" -> else AppError 400
   //    if not provided -> "attendee"
-  // 4. Hash the password with bcrypt (8–12 rounds)
+  // 4. Hash the password with bcrypt
   // 5. INSERT ... RETURNING only safe columns (no password)
   // 6. Return the row
+
+  // console.log(payload);
 
   if (!payload || typeof payload !== "object") {
     throw new AppError(400, "Validation failed. Requirement missing");
@@ -47,9 +52,61 @@ const userSignupFromDB = async (payload: ISignup) => {
     [name, normalizedEmail, hashPassword, role],
   );
 
+  // console.log({ result: user.rows[0] });
+
   return user.rows[0];
 };
 
+const userLoginFromDb = async (payload: ILogin) => {
+  // 1. Guard against a missing body -> 400
+  // 2. Validate email and password: non-empty strings -> else 400
+  // 3. Normalize the email exactly like signup
+  // 4. SELECT the user by email
+  // 5. No user -> 401 "Invalid email or password"
+  // 6. bcrypt.compare(plainPassword, hash); false ->  401 message
+  // 7. jwt.sign({ id, role }, secret, { expiresIn })
+  // 8. Return { token, user: { id, name, email, role } }. No password!
+
+  const { email, password } = payload;
+
+  if (typeof email !== "string" || typeof password !== "string") {
+    throw new AppError(400, "Each requirement must be non empty string");
+  }
+
+  const normaLizedEmail = email.trim().toLocaleLowerCase();
+
+  const user = await pool.query(
+    `
+    
+   SELECT * FROM users WHERE email = $1 
+    
+    `,
+    [normaLizedEmail],
+  );
+
+  if (user.rowCount === 0) {
+    throw new AppError(401, "Invalid Credential");
+  }
+
+  const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+  if (!matchPassword) {
+    throw new AppError(401, "Invalid Password");
+  }
+
+  const jwtPayload = {
+    id: user.rows[0],
+    role: user.rows[0],
+  };
+
+  const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
+    expiresIn: "7d",
+  });
+
+  delete user.rows[0].password;
+
+  return { accessToken, user: user.rows[0] };
+};
 export const authService = {
   userSignupFromDB,
+  userLoginFromDb,
 };
