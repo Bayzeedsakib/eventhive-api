@@ -98,12 +98,12 @@ const userLoginFromDb = async (payload: ILogin) => {
 
   const matchPassword = await bcrypt.compare(password, user.rows[0].password);
   if (!matchPassword) {
-    throw new AppError(401, "Invalid email or Password");
+    throw new AppError(401, "Invalid email or password");
   }
 
   const jwtPayload = {
-    id: user.rows[0],
-    role: user.rows[0],
+    id: user.rows[0].id,
+    role: user.rows[0].role,
   };
 
   const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {

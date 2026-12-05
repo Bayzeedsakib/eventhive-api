@@ -19,7 +19,7 @@ const userLogin = async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: 200,
     success: true,
-    message: "Login successfull",
+    message: "Login successful",
     data: result,
   });
 };
