@@ -67,9 +67,17 @@ const userLoginFromDb = async (payload: ILogin) => {
   // 7. jwt.sign({ id, role }, secret, { expiresIn })
   // 8. Return { token, user: { id, name, email, role } }. No password!
 
+  if (!payload || typeof payload !== "object") {
+    throw new AppError(400, "Validation failed. Requirement missing");
+  }
   const { email, password } = payload;
 
-  if (typeof email !== "string" || typeof password !== "string") {
+  if (
+    typeof email !== "string" ||
+    email.trim() === "" ||
+    typeof password !== "string" ||
+    password.trim() === ""
+  ) {
     throw new AppError(400, "Each requirement must be non empty string");
   }
 
@@ -85,12 +93,12 @@ const userLoginFromDb = async (payload: ILogin) => {
   );
 
   if (user.rowCount === 0) {
-    throw new AppError(401, "Invalid Credential");
+    throw new AppError(401, "Invalid email or password");
   }
 
   const matchPassword = await bcrypt.compare(password, user.rows[0].password);
   if (!matchPassword) {
-    throw new AppError(401, "Invalid Password");
+    throw new AppError(401, "Invalid email or Password");
   }
 
   const jwtPayload = {
@@ -103,8 +111,10 @@ const userLoginFromDb = async (payload: ILogin) => {
   });
 
   delete user.rows[0].password;
+  delete user.rows[0].created_at;
+  delete user.rows[0].updated_at;
 
-  return { accessToken, user: user.rows[0] };
+  return { token: accessToken, user: user.rows[0] };
 };
 export const authService = {
   userSignupFromDB,
