@@ -19,7 +19,7 @@ const globalErrorHandler = (
     if (err.code === "23505") {
       return res.status(409).json({
         success: false,
-        message: "Duplicate value: this record already exists",
+        message: "Duplicate value: this email already exists",
       });
     }
 

@@ -1,7 +1,7 @@
 import { pool } from "../../db";
 import bcrypt from "bcryptjs";
 import AppError from "../../utils/AppError";
-import { Role } from "../../types/index";
+import { Role, USER_ROLE } from "../../types/index";
 import { ISignup } from "./auth.interface";
 import config from "../../Config/index";
 
@@ -24,19 +24,23 @@ const userSignupFromDB = async (payload: ISignup) => {
   }
 
   if (
-    name !== "string" ||
+    typeof name !== "string" ||
     name.trim() === "" ||
-    email !== "string" ||
+    typeof email !== "string" ||
     email.trim() === "" ||
-    password !== "string" ||
+    typeof password !== "string" ||
     password.trim() === ""
   ) {
-    throw new AppError(400, "Each requirement must be non empty string");
+    throw new AppError(401, "Each requirement must be non empty string");
   }
 
-  if (!role) {
+  if (role !== undefined && Object.values(USER_ROLE).includes(role)) {
     throw new AppError(400, "Role must be attendee or organizer");
   }
+
+  // if ((role !== undefined && role !== "attendee") || "organizer") {
+  //   throw new AppError(400, "Wrong role values");
+  // }
 
   const hashPassword = await bcrypt.hash(password, 11);
 
