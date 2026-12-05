@@ -14,14 +14,14 @@ const userSignupFromDB = async (payload: ISignup) => {
   // 5. INSERT ... RETURNING only safe columns (no password)
   // 6. Return the row
 
+  if (!payload || typeof payload !== "object") {
+    throw new AppError(400, "Validation failed. Requirement missing");
+  }
+
   const { name, email, password, role } = payload;
   const keys = Object.keys(payload);
 
   //   console.log({ keys });
-
-  if (!payload || keys.length === 0) {
-    throw new AppError(400, "Validation failed. Requirement missing");
-  }
 
   if (
     typeof name !== "string" ||
@@ -31,10 +31,10 @@ const userSignupFromDB = async (payload: ISignup) => {
     typeof password !== "string" ||
     password.trim() === ""
   ) {
-    throw new AppError(401, "Each requirement must be non empty string");
+    throw new AppError(400, "Each requirement must be non empty string");
   }
 
-  if (role !== undefined && Object.values(USER_ROLE).includes(role)) {
+  if (role !== undefined && !Object.values(USER_ROLE).includes(role)) {
     throw new AppError(400, "Role must be attendee or organizer");
   }
 
