@@ -1,8 +1,6 @@
-import { Request, Response, NextFunction } from "express";
-import { authService } from "./authService";
-import sendResponse from "../../middleware/auth.middleware";
-import globalErrorHandler from "../../middleware/error.middleware";
-import AppError from "../../utils/AppError";
+import { Request, Response } from "express";
+import { authService } from "./auth.service";
+import sendResponse from "../../utils/sendResponse";
 
 const userSignup = async (req: Request, res: Response) => {
   const result = await authService.userSignupFromDB(req.body);

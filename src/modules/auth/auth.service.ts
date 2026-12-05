@@ -1,9 +1,8 @@
 import { pool } from "../../db";
 import bcrypt from "bcryptjs";
 import AppError from "../../utils/AppError";
-import { Role, USER_ROLE } from "../../types/index";
+import { USER_ROLE } from "../../types/index";
 import { ISignup } from "./auth.interface";
-import config from "../../Config/index";
 
 const userSignupFromDB = async (payload: ISignup) => {
   // 1. Guard against a missing body
@@ -19,9 +18,6 @@ const userSignupFromDB = async (payload: ISignup) => {
   }
 
   const { name, email, password, role } = payload;
-  const keys = Object.keys(payload);
-
-  //   console.log({ keys });
 
   if (
     typeof name !== "string" ||
@@ -38,9 +34,7 @@ const userSignupFromDB = async (payload: ISignup) => {
     throw new AppError(400, "Role must be attendee or organizer");
   }
 
-  // if ((role !== undefined && role !== "attendee") || "organizer") {
-  //   throw new AppError(400, "Wrong role values");
-  // }
+  const normalizedEmail = email.trim().toLowerCase();
 
   const hashPassword = await bcrypt.hash(password, 11);
 
@@ -50,7 +44,7 @@ const userSignupFromDB = async (payload: ISignup) => {
     VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
     RETURNING id, name, email, role, created_at, updated_at
     `,
-    [name, email, hashPassword, role],
+    [name, normalizedEmail, hashPassword, role],
   );
 
   return user.rows[0];

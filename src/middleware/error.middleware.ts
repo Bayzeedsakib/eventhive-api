@@ -1,5 +1,4 @@
 import { NextFunction, Request, Response } from "express";
-import sendResponse from "../utils/sendResponse";
 import AppError from "../utils/AppError";
 
 const globalErrorHandler = (
@@ -8,35 +7,31 @@ const globalErrorHandler = (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    if (err instanceof AppError) {
-      return res.status(err.statusCode).json({
-        success: false,
-        message: err.message,
-      });
-    }
-
-    if (err.code === "23505") {
-      return res.status(409).json({
-        success: false,
-        message: "Duplicate value: this email already exists",
-      });
-    }
-
-    if (err.type === "entity.parse.failed") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid JSON in request body",
-      });
-    }
-
-    return res.status(500).json({
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
       success: false,
-      message: "Internal server error",
+      message: err.message,
     });
-  } catch (error) {
-    next(error);
   }
+
+  if (err.code === "23505") {
+    return res.status(409).json({
+      success: false,
+      message: "Duplicate value: this email already exists",
+    });
+  }
+
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid JSON in request body",
+    });
+  }
+
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error",
+  });
 };
 
 export default globalErrorHandler;
