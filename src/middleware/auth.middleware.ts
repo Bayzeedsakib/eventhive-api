@@ -8,16 +8,16 @@ import { Role } from "../types/index";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      console.log(roles);
+      //   console.log(roles);
 
       const authHeader = req.headers.authorization;
       if (!authHeader) {
         throw new AppError(401, "Unauthorized");
       }
 
-      const parts = authHeader.split("");
+      const parts = authHeader.split(" ");
       let token: string;
-      if (authHeader.length === 2 && parts[0] === "Bearer") {
+      if (parts.length === 2 && parts[0] === "Bearer") {
         token = parts[1];
       } else if (parts.length === 1) {
         token = parts[0];
@@ -27,7 +27,7 @@ const auth = (...roles: Role[]) => {
 
       let decode: JwtPayload;
       try {
-        decode = jwt.verify(token as string, config.jwt_secret) as JwtPayload;
+        decode = jwt.verify(token, config.jwt_secret) as JwtPayload;
       } catch (error) {
         throw new AppError(401, "Invalid or expired token");
       }
@@ -40,11 +40,11 @@ const auth = (...roles: Role[]) => {
       );
 
       if (user.rowCount === 0) {
-        throw new AppError(403, "User no longer exists");
+        throw new AppError(401, "User no longer exists");
       }
 
       if (roles.length && !roles.includes(user.rows[0].role)) {
-        throw new AppError(401, "Unauthorized access");
+        throw new AppError(403, "Unauthorized access");
       }
 
       req.user = { id: decode.id, role: decode.role };
