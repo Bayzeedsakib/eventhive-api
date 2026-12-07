@@ -2,7 +2,7 @@ import { pool } from "../../db";
 import AppError from "../../utils/AppError";
 import { IEvents } from "./event.interface";
 
-const createEventIntoDB = async (payload: IEvents) => {
+const createEventIntoDB = async (payload: IEvents, organizerId: number) => {
   if (!payload || typeof payload !== "object") {
     throw new AppError(400, "Validation failed. Requirement missing");
   }
@@ -24,10 +24,12 @@ const createEventIntoDB = async (payload: IEvents) => {
     typeof location !== "string" ||
     location.trim() === ""
   ) {
-    console.log(payload);
     throw new AppError(400, "Each requirement must be non empty string");
   }
 
+  if (isNaN(new Date(date).getTime())) {
+    throw new AppError(400, "Invalid date");
+  }
   //   console.log(payload);
 
   if (!Number.isInteger(total_seats) || total_seats <= 0) {
@@ -37,16 +39,25 @@ const createEventIntoDB = async (payload: IEvents) => {
     );
   }
 
-  if (typeof price !== "number" && price >= 0) {
+  if (typeof price !== "number" || price < 0) {
     throw new AppError(400, "Invalid price tag");
   }
 
   const event = await pool.query(
     `
-        INSERT INTO events(title, description, category, date, location, total_seats,available_seats, price, organizer_id) VALUES
-        ($1,$2,$3,$4,$5,$6,$7) RETURNING *
+        INSERT INTO events(title, description, category, date, location, available_seats, price, organizer_id) VALUES
+        ($1, $2, $3, $4, $5, $6, $6, $7, $8) RETURNING *
         `,
-    [title, description, category, date, location, total_seats, price],
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+      organizerId,
+    ],
   );
   return event.rows[0];
 };

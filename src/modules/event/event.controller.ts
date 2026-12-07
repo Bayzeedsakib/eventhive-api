@@ -3,7 +3,7 @@ import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 
 const createEvent = async (req: Request, res: Response) => {
-  const result = await eventService.createEventIntoDB(req.body);
+  const result = await eventService.createEventIntoDB(req.body, req.user!.id);
 
   sendResponse(res, {
     statusCode: 201,
