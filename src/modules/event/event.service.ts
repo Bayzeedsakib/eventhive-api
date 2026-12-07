@@ -1,5 +1,6 @@
 import { pool } from "../../db";
 import AppError from "../../utils/AppError";
+import validateId from "../../utils/validateId";
 import { IEvents } from "./event.interface";
 
 const createEventIntoDB = async (payload: IEvents, organizerId: number) => {
@@ -82,6 +83,7 @@ const getAllEventFromDB = async (search: unknown) => {
 };
 
 const getEventByIdFromDB = async (id: string) => {
+  validateId(id);
   const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
     id,
   ]);
