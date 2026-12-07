@@ -9,7 +9,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/v1/auth", authRoute);
-app.use("/api/v1/event", eventRoute);
+app.use("/api/v1/events", eventRoute);
 
 app.use((req, res) => {
   res.status(404).json({
