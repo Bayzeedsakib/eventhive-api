@@ -14,13 +14,13 @@ const createEvent = async (req: Request, res: Response) => {
 };
 
 const getAllEvent = async (req: Request, res: Response) => {
-  const result = await eventService.getAllEventFromDB();
+  const result = await eventService.getAllEventFromDB(req.query.search);
 
   sendResponse(res, {
     statusCode: 200,
     success: true,
     message: "Events retrieved successfully",
-    data: result.rows,
+    data: result,
   });
 };
 
