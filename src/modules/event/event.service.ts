@@ -1,4 +1,3 @@
-import { Result } from "pg";
 import { pool } from "../../db";
 import AppError from "../../utils/AppError";
 import { IEvents } from "./event.interface";
