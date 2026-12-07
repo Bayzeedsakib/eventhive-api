@@ -62,6 +62,11 @@ const createEventIntoDB = async (payload: IEvents, organizerId: number) => {
   return event.rows[0];
 };
 
+const getAllEventFromDB = async () => {
+  const event = await pool.query(`SELECT * FROM events`);
+  return event;
+};
 export const eventService = {
   createEventIntoDB,
+  getAllEventFromDB,
 };
