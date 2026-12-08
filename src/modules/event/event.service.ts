@@ -110,6 +110,19 @@ const updateEventToDB = async (
   payload: Partial<IEvents>,
   userId: number,
 ) => {
+  validateId(id);
+
+  const found = await pool.query(
+    `SELECT organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+  if (found.rows.length === 0) {
+    throw new AppError(404, "Event not found");
+  }
+  if (found.rows[0].organizer_id !== userId) {
+    throw new AppError(403, "You can only update your own events");
+  }
+
   if (!payload || typeof payload !== "object") {
     throw new AppError(400, "Update failed. Requirement missing");
   }
@@ -144,6 +157,18 @@ const updateEventToDB = async (
     throw new AppError(400, "Location must be a non empty string");
   }
 
+  if (
+    title === undefined &&
+    description === undefined &&
+    category === undefined &&
+    date === undefined &&
+    location === undefined &&
+    total_seats === undefined &&
+    price === undefined
+  ) {
+    throw new AppError(400, "Provide at least one field to update");
+  }
+
   if (date !== undefined) {
     if (
       typeof date !== "string" ||
@@ -161,7 +186,29 @@ const updateEventToDB = async (
     total_seats !== undefined &&
     (!Number.isInteger(total_seats) || total_seats <= 0)
   ) {
-    throw new AppError(400, "Seats unavailable");
+    throw new AppError(
+      400,
+      "Total seats must be a whole number greater than 0",
+    );
+  }
+
+  let newAvailable: number | null = null;
+  if (total_seats !== undefined) {
+    const soldResult = await pool.query(
+      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'`,
+      [id],
+    );
+    const sold = Number(soldResult.rows[0].sold);
+
+    newAvailable = total_seats - sold;
+    if (newAvailable < 0) {
+      throw new AppError(
+        400,
+        `Total seats cannot be less than ${sold} tickets already sold`,
+      );
+    }
   }
 
   const eventEdit = await pool.query(
@@ -173,8 +220,10 @@ const updateEventToDB = async (
     date = COALESCE($4, date),
     location = COALESCE($5, location),
     total_seats = COALESCE($6, total_seats),
-    price = COALESCE($7, price)
-    where id = $8 RETURNING *
+    price = COALESCE($7, price),
+    available_seats = COALESCE($8, available_seats),
+    updated_at = NOW()
+    where id = $9 RETURNING *
     
     `,
     [
@@ -185,11 +234,12 @@ const updateEventToDB = async (
       location ?? null,
       total_seats ?? null,
       price ?? null,
+      newAvailable,
       id,
     ],
   );
 
-  return eventEdit;
+  return eventEdit.rows[0];
 };
 export const eventService = {
   createEventIntoDB,
