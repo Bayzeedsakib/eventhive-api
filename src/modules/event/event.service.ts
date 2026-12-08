@@ -254,10 +254,23 @@ const deleteEventFromDB = async (id: string, userId: number) => {
   }
 
   if (found.rows[0].organizer_id !== userId) {
-    throw new AppError(403, "You can only update your own events");
+    throw new AppError(403, "You can only delete your own events");
   }
 
-  const removeEvent = await pool.query(`DELETE FROM users WHERE id = $1`, [id]);
+  const booked = await pool.query(
+    `SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,
+    [id],
+  );
+  if (booked.rows.length > 0) {
+    throw new AppError(
+      400,
+      "Cannot delete an event that has confirmed bookings",
+    );
+  }
+
+  const removeEvent = await pool.query(`DELETE FROM events WHERE id = $1`, [
+    id,
+  ]);
 
   return removeEvent;
 };

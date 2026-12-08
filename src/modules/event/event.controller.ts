@@ -52,10 +52,7 @@ const updateEvent = async (req: Request, res: Response) => {
 
 const deleteEvent = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await eventService.deleteEventFromDB(
-    id as string,
-    req.user!.id,
-  );
+  await eventService.deleteEventFromDB(id as string, req.user!.id);
   sendResponse(res, {
     statusCode: 200,
     success: true,
