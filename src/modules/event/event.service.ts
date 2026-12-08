@@ -241,9 +241,31 @@ const updateEventToDB = async (
 
   return eventEdit.rows[0];
 };
+
+const deleteEventFromDB = async (id: string, userId: number) => {
+  validateId(id);
+  const found = await pool.query(
+    `SELECT organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+
+  if (found.rows.length === 0) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (found.rows[0].organizer_id !== userId) {
+    throw new AppError(403, "You can only update your own events");
+  }
+
+  const removeEvent = await pool.query(`DELETE FROM users WHERE id = $1`, [id]);
+
+  return removeEvent;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventFromDB,
   getEventByIdFromDB,
   updateEventToDB,
+  deleteEventFromDB,
 };
