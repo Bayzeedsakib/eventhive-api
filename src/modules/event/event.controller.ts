@@ -39,7 +39,11 @@ const getEventById = async (req: Request, res: Response) => {
 
 const updateEvent = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await eventService.updateEventToDB(id as string, req.body);
+  const result = await eventService.updateEventToDB(
+    id as string,
+    req.body,
+    req.user!.id,
+  );
   sendResponse(res, {
     statusCode: 200,
     success: true,

@@ -105,30 +105,63 @@ const getEventByIdFromDB = async (id: string) => {
   };
 };
 
-const updateEventToDB = async (id: string, payload: Partial<IEvents>) => {
+const updateEventToDB = async (
+  id: string,
+  payload: Partial<IEvents>,
+  userId: number,
+) => {
+  if (!payload || typeof payload !== "object") {
+    throw new AppError(400, "Update failed. Requirement missing");
+  }
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
   if (
-    typeof title !== "string" ||
-    title.trim() === "" ||
-    typeof description !== "string" ||
-    description.trim() === "" ||
-    typeof category !== "string" ||
-    category.trim() === "" ||
-    typeof date !== "string" ||
-    date.trim() === "" ||
-    typeof location !== "string" ||
-    location.trim() === ""
+    title !== undefined &&
+    (typeof title !== "string" || title.trim() === "")
   ) {
-    throw new AppError(400, "Each requirement must be non empty string");
+    throw new AppError(400, "Title must be a non empty string");
   }
 
-  if (!Number.isInteger(total_seats) || total_seats !== undefined) {
-    throw new AppError(
-      400,
-      "Total seats must be a whole number greater than 0",
-    );
+  if (
+    description !== undefined &&
+    (typeof description !== "string" || description.trim() === "")
+  ) {
+    throw new AppError(400, "Description must be a non empty string");
+  }
+
+  if (
+    category !== undefined &&
+    (typeof category !== "string" || category.trim() === "")
+  ) {
+    throw new AppError(400, "Category must be a non empty string");
+  }
+
+  if (
+    location !== undefined &&
+    (typeof location !== "string" || location.trim() === "")
+  ) {
+    throw new AppError(400, "Location must be a non empty string");
+  }
+
+  if (date !== undefined) {
+    if (
+      typeof date !== "string" ||
+      date.trim() === "" ||
+      isNaN(new Date(date).getTime())
+    ) {
+      throw new AppError(400, "Invalid date");
+    }
+  }
+  if (price !== undefined && (typeof price !== "number" || price < 0)) {
+    throw new AppError(400, "Invalid price tag");
+  }
+
+  if (
+    total_seats !== undefined &&
+    (!Number.isInteger(total_seats) || total_seats <= 0)
+  ) {
+    throw new AppError(400, "Seats unavailable");
   }
 
   const eventEdit = await pool.query(
@@ -136,7 +169,7 @@ const updateEventToDB = async (id: string, payload: Partial<IEvents>) => {
      UPDATE events SET
     title = COALESCE($1,title),
     description = COALESCE($2, description),
-    category = COALESCE($3,category)
+    category = COALESCE($3,category),
     date = COALESCE($4, date),
     location = COALESCE($5, location),
     total_seats = COALESCE($6, total_seats),
