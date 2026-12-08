@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
+import { pool } from "../../db";
+import { IEvents } from "./event.interface";
 
 const createEvent = async (req: Request, res: Response) => {
   const result = await eventService.createEventIntoDB(req.body, req.user!.id);
@@ -34,8 +36,20 @@ const getEventById = async (req: Request, res: Response) => {
     data: result,
   });
 };
+
+const updateEvent = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await eventService.updateEventToDB(id as string, req.body);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event updated successfully",
+    data: result.rows[0],
+  });
+};
 export const eventController = {
   createEvent,
   getAllEvent,
   getEventById,
+  updateEvent,
 };

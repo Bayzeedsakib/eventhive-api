@@ -96,10 +96,48 @@ const getEventByIdFromDB = async (id: string) => {
     `SELECT id, name, email FROM users WHERE id = $1`,
     [event.organizer_id],
   );
-  return { ...event, organizer: organizerResult.rows[0] };
+  const { created_at, updated_at, ...rest } = event;
+  return {
+    ...rest,
+    organizer: organizerResult.rows[0],
+    created_at,
+    updated_at,
+  };
+};
+
+const updateEventToDB = async (id: string, payload: IEvents) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+  const eventEdit = await pool.query(
+    `
+     UPDATE events SET
+    title = COALESCE($1,title),
+    description = COALESCE($2, description),
+    category = COALESCE($3,category)
+    date = COALESCE($4, date),
+    location = COALESCE($5, location),
+    total_seats = COALESCE($6, total_seats),
+    price = COALESCE($7, price)
+    where id = $8 RETURNING *
+    
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+
+  return eventEdit;
 };
 export const eventService = {
   createEventIntoDB,
   getAllEventFromDB,
   getEventByIdFromDB,
+  updateEventToDB,
 };
