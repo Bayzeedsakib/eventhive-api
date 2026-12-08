@@ -105,9 +105,32 @@ const getEventByIdFromDB = async (id: string) => {
   };
 };
 
-const updateEventToDB = async (id: string, payload: IEvents) => {
+const updateEventToDB = async (id: string, payload: Partial<IEvents>) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
+
+  if (
+    typeof title !== "string" ||
+    title.trim() === "" ||
+    typeof description !== "string" ||
+    description.trim() === "" ||
+    typeof category !== "string" ||
+    category.trim() === "" ||
+    typeof date !== "string" ||
+    date.trim() === "" ||
+    typeof location !== "string" ||
+    location.trim() === ""
+  ) {
+    throw new AppError(400, "Each requirement must be non empty string");
+  }
+
+  if (!Number.isInteger(total_seats) || total_seats !== undefined) {
+    throw new AppError(
+      400,
+      "Total seats must be a whole number greater than 0",
+    );
+  }
+
   const eventEdit = await pool.query(
     `
      UPDATE events SET
