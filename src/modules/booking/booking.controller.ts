@@ -8,9 +8,9 @@ const createBooking = async (req: Request, res: Response) => {
     req.user!.id,
   );
   sendResponse(res, {
-    statusCode: 200,
+    statusCode: 201,
     success: true,
-    message: "Tickest booked succesfully",
+    message: "Tickets booked succesfully",
     data: result,
   });
 };
