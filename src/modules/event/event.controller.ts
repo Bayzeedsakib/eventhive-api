@@ -3,6 +3,7 @@ import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 
 const createEvent = async (req: Request, res: Response) => {
+  // console.log({ hmm: req.user?.id });
   const result = await eventService.createEventIntoDB(req.body, req.user!.id);
 
   sendResponse(res, {
@@ -36,6 +37,7 @@ const getEventById = async (req: Request, res: Response) => {
 };
 
 const updateEvent = async (req: Request, res: Response) => {
+  // console.log({ id: req.params }, { body: req.body }, { userId: req.user?.id });
   const { id } = req.params;
   const result = await eventService.updateEventToDB(
     id as string,

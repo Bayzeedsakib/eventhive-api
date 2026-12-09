@@ -116,6 +116,7 @@ const updateEventToDB = async (
     `SELECT organizer_id FROM events WHERE id = $1`,
     [id],
   );
+  // console.log({ foundRows: found.rows });
   if (found.rows.length === 0) {
     throw new AppError(404, "Event not found");
   }
