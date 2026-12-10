@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import AppError from "../../utils/AppError";
 import { USER_ROLE } from "../../types/index";
 import { ILogin, ISignup } from "./auth.interface";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
 import config from "../../Config/index";
 import { Result } from "pg";
 
@@ -107,7 +107,7 @@ const userLoginFromDb = async (payload: ILogin) => {
   };
 
   const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
-    expiresIn: "7d",
+    expiresIn: config.jwt_expires_in as SignOptions["expiresIn"],
   });
 
   delete user.rows[0].password;
