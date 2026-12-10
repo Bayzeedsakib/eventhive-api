@@ -46,7 +46,7 @@ const createBookingIntoDB = async (payload: IBookings, userId: number) => {
       );
     }
     if (event.available_seats < tickets_booked) {
-      throw new AppError(400, "Not enough seats available");
+      throw new AppError(400, "Insufficient available seats for this event");
     }
     const totalPrice = Number(event.price) * tickets_booked;
     await client.query(
