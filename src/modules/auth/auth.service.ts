@@ -35,6 +35,11 @@ const userSignupFromDB = async (payload: ISignup) => {
     throw new AppError(400, "Each requirement must be non empty string");
   }
 
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(email.trim())) {
+    throw new AppError(400, "Invalid email format");
+  }
+
   if (role !== undefined && !Object.values(USER_ROLE).includes(role)) {
     throw new AppError(400, "Role must be attendee or organizer");
   }
