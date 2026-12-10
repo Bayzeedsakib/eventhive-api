@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import { bookingService } from "./booking.service";
 import sendResponse from "../../utils/sendResponse";
-import { Result } from "pg";
 
 const createBooking = async (req: Request, res: Response) => {
   const result = await bookingService.createBookingIntoDB(
