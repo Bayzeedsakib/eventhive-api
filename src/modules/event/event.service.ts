@@ -212,32 +212,32 @@ const updateEventToDB = async (
     }
   }
 
+  // Build the SET clause from only the fields that were sent.
+  // Column names are fixed here (never taken from the request),
+  // and every value goes in as a $n parameter.
+  const setClauses: string[] = [];
+  const values: unknown[] = [];
+
+  const addField = (column: string, value: unknown) => {
+    values.push(value);
+    setClauses.push(`${column} = $${values.length}`);
+  };
+
+  if (title !== undefined) addField("title", title);
+  if (description !== undefined) addField("description", description);
+  if (category !== undefined) addField("category", category);
+  if (date !== undefined) addField("date", date);
+  if (location !== undefined) addField("location", location);
+  if (total_seats !== undefined) addField("total_seats", total_seats);
+  if (price !== undefined) addField("price", price);
+  if (newAvailable !== null) addField("available_seats", newAvailable);
+
+  setClauses.push("updated_at = NOW()");
+  values.push(id);
+
   const eventEdit = await pool.query(
-    `
-     UPDATE events SET
-    title = COALESCE($1,title),
-    description = COALESCE($2, description),
-    category = COALESCE($3,category),
-    date = COALESCE($4, date),
-    location = COALESCE($5, location),
-    total_seats = COALESCE($6, total_seats),
-    price = COALESCE($7, price),
-    available_seats = COALESCE($8, available_seats),
-    updated_at = NOW()
-    where id = $9 RETURNING *
-    
-    `,
-    [
-      title ?? null,
-      description ?? null,
-      category ?? null,
-      date ?? null,
-      location ?? null,
-      total_seats ?? null,
-      price ?? null,
-      newAvailable,
-      id,
-    ],
+    `UPDATE events SET ${setClauses.join(", ")} WHERE id = $${values.length} RETURNING *`,
+    values,
   );
 
   return eventEdit.rows[0];
