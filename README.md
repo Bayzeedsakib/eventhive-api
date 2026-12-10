@@ -17,7 +17,7 @@ Built with Node.js, TypeScript (strict mode), Express 5 and PostgreSQL through t
 | Language | TypeScript (`strict: true`) |
 | Framework | Express 5 |
 | Database | PostgreSQL (NeonDB) via `pg` `Pool` |
-| Auth | JSON Web Tokens (`jsonwebtoken`), passwords hashed with bcrypt (`bcryptjs`, 11 salt rounds) |
+| Auth | JSON Web Tokens (`jsonwebtoken`), passwords hashed with `bcrypt` (11 salt rounds) |
 
 ## Project structure
 

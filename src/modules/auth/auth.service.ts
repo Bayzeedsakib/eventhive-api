@@ -1,5 +1,5 @@
 import { pool } from "../../db";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import AppError from "../../utils/AppError";
 import { USER_ROLE } from "../../types/index";
 import { ILogin, ISignup } from "./auth.interface";
