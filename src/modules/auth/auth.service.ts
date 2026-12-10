@@ -1,10 +1,10 @@
-import { pool } from "../../db";
+import { pool } from "../../config/db";
 import bcrypt from "bcrypt";
 import AppError from "../../utils/AppError";
 import { USER_ROLE } from "../../types/index";
 import { ILogin, ISignup } from "./auth.interface";
 import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
-import config from "../../Config/index";
+import config from "../../config/env";
 import { Result } from "pg";
 
 const userSignupFromDB = async (payload: ISignup) => {

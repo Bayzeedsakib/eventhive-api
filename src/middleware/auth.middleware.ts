@@ -1,7 +1,7 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { NextFunction, Request, Response } from "express";
-import config from "../Config/index";
-import { pool } from "../db/index";
+import config from "../config/env";
+import { pool } from "../config/db";
 import AppError from "../utils/AppError";
 import { Role } from "../types/index";
 

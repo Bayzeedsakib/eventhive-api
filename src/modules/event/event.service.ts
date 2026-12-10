@@ -1,4 +1,4 @@
-import { pool } from "../../db";
+import { pool } from "../../config/db";
 import AppError from "../../utils/AppError";
 import validateId from "../../utils/validateId";
 import { MAX_INT, MAX_PRICE } from "../../utils/limits";

@@ -25,8 +25,9 @@ Built with Node.js, TypeScript (strict mode), Express 5 and PostgreSQL through t
 src/
 ├── app.ts                   # Express app, routes, 404 and error handlers
 ├── server.ts                # Creates tables, then starts the server
-├── Config/index.ts          # Loads environment variables
-├── db/index.ts              # pg Pool and table creation (InitDB)
+├── config/
+│   ├── env.ts               # Loads environment variables
+│   └── db.ts                # pg Pool and table creation (InitDB)
 ├── middleware/
 │   ├── auth.middleware.ts   # JWT verification and role checks
 │   ├── error.middleware.ts  # Centralized error handler
@@ -36,7 +37,7 @@ src/
 │   ├── event/               # event CRUD and search
 │   └── booking/             # book, list, cancel
 ├── types/                   # Shared types (user roles)
-└── utils/                   # AppError, sendResponse, validateId
+└── utils/                   # AppError, sendResponse, validateId, limits
 ```
 
 Each module is split into `route` → `controller` → `service`.
