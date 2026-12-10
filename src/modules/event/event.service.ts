@@ -1,6 +1,7 @@
 import { pool } from "../../db";
 import AppError from "../../utils/AppError";
 import validateId from "../../utils/validateId";
+import { MAX_INT, MAX_PRICE } from "../../utils/limits";
 import { IEvents } from "./event.interface";
 
 const createEventIntoDB = async (payload: IEvents, organizerId: number) => {
@@ -40,8 +41,16 @@ const createEventIntoDB = async (payload: IEvents, organizerId: number) => {
     );
   }
 
+  if (total_seats > MAX_INT) {
+    throw new AppError(400, "Total seats is too large");
+  }
+
   if (typeof price !== "number" || price < 0) {
     throw new AppError(400, "Invalid price tag");
+  }
+
+  if (price > MAX_PRICE) {
+    throw new AppError(400, `Price cannot be more than ${MAX_PRICE}`);
   }
 
   const event = await pool.query(
@@ -183,6 +192,10 @@ const updateEventToDB = async (
     throw new AppError(400, "Invalid price tag");
   }
 
+  if (price !== undefined && price > MAX_PRICE) {
+    throw new AppError(400, `Price cannot be more than ${MAX_PRICE}`);
+  }
+
   if (
     total_seats !== undefined &&
     (!Number.isInteger(total_seats) || total_seats <= 0)
@@ -191,6 +204,10 @@ const updateEventToDB = async (
       400,
       "Total seats must be a whole number greater than 0",
     );
+  }
+
+  if (total_seats !== undefined && total_seats > MAX_INT) {
+    throw new AppError(400, "Total seats is too large");
   }
 
   let newAvailable: number | null = null;

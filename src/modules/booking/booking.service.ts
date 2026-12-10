@@ -1,6 +1,7 @@
 import { pool } from "../../db";
 import AppError from "../../utils/AppError";
 import validateId from "../../utils/validateId";
+import { MAX_INT } from "../../utils/limits";
 import { IBookings } from "./booking.interface";
 
 const createBookingIntoDB = async (payload: IBookings, userId: number) => {
@@ -13,7 +14,9 @@ const createBookingIntoDB = async (payload: IBookings, userId: number) => {
     !Number.isInteger(event_id) ||
     !Number.isInteger(tickets_booked) ||
     event_id <= 0 ||
-    tickets_booked <= 0
+    tickets_booked <= 0 ||
+    event_id > MAX_INT ||
+    tickets_booked > MAX_INT
   ) {
     throw new AppError(
       400,

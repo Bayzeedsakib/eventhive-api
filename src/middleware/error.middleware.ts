@@ -21,6 +21,23 @@ const globalErrorHandler = (
     });
   }
 
+  // Safety net for values that pass our checks but not the database's:
+  // 22003 = number out of range (e.g. total_price overflow),
+  // 23514 = a CHECK constraint failed
+  if (err.code === "22003") {
+    return res.status(400).json({
+      success: false,
+      message: "Numeric value is out of range",
+    });
+  }
+
+  if (err.code === "23514") {
+    return res.status(400).json({
+      success: false,
+      message: "Value breaks a database rule",
+    });
+  }
+
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({
       success: false,
