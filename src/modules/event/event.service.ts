@@ -210,87 +210,123 @@ const updateEventToDB = async (
     throw new AppError(400, "Total seats is too large");
   }
 
-  let newAvailable: number | null = null;
-  if (total_seats !== undefined) {
-    const soldResult = await pool.query(
-      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
-     FROM bookings
-     WHERE event_id = $1 AND status = 'confirmed'`,
+  // Lock the event row so no booking or cancel can change the seat
+  // count between counting sold tickets and saving the update.
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const locked = await client.query(
+      `SELECT id FROM events WHERE id = $1 FOR UPDATE`,
       [id],
     );
-    const sold = Number(soldResult.rows[0].sold);
-
-    newAvailable = total_seats - sold;
-    if (newAvailable < 0) {
-      throw new AppError(
-        400,
-        `Total seats cannot be less than ${sold} tickets already sold`,
-      );
+    if (locked.rows.length === 0) {
+      throw new AppError(404, "Event not found");
     }
+
+    let newAvailable: number | null = null;
+    if (total_seats !== undefined) {
+      const soldResult = await client.query(
+        `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+      );
+      const sold = Number(soldResult.rows[0].sold);
+
+      newAvailable = total_seats - sold;
+      if (newAvailable < 0) {
+        throw new AppError(
+          400,
+          `Total seats cannot be less than ${sold} tickets already sold`,
+        );
+      }
+    }
+
+    // Build the SET clause from only the fields that were sent.
+    // Column names are fixed here (never taken from the request),
+    // and every value goes in as a $n parameter.
+    const setClauses: string[] = [];
+    const values: unknown[] = [];
+
+    const addField = (column: string, value: unknown) => {
+      values.push(value);
+      setClauses.push(`${column} = $${values.length}`);
+    };
+
+    if (title !== undefined) addField("title", title);
+    if (description !== undefined) addField("description", description);
+    if (category !== undefined) addField("category", category);
+    if (date !== undefined) addField("date", date);
+    if (location !== undefined) addField("location", location);
+    if (total_seats !== undefined) addField("total_seats", total_seats);
+    if (price !== undefined) addField("price", price);
+    if (newAvailable !== null) addField("available_seats", newAvailable);
+
+    setClauses.push("updated_at = NOW()");
+    values.push(id);
+
+    const eventEdit = await client.query(
+      `UPDATE events SET ${setClauses.join(", ")} WHERE id = $${values.length} RETURNING *`,
+      values,
+    );
+
+    await client.query("COMMIT");
+    return eventEdit.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
-
-  // Build the SET clause from only the fields that were sent.
-  // Column names are fixed here (never taken from the request),
-  // and every value goes in as a $n parameter.
-  const setClauses: string[] = [];
-  const values: unknown[] = [];
-
-  const addField = (column: string, value: unknown) => {
-    values.push(value);
-    setClauses.push(`${column} = $${values.length}`);
-  };
-
-  if (title !== undefined) addField("title", title);
-  if (description !== undefined) addField("description", description);
-  if (category !== undefined) addField("category", category);
-  if (date !== undefined) addField("date", date);
-  if (location !== undefined) addField("location", location);
-  if (total_seats !== undefined) addField("total_seats", total_seats);
-  if (price !== undefined) addField("price", price);
-  if (newAvailable !== null) addField("available_seats", newAvailable);
-
-  setClauses.push("updated_at = NOW()");
-  values.push(id);
-
-  const eventEdit = await pool.query(
-    `UPDATE events SET ${setClauses.join(", ")} WHERE id = $${values.length} RETURNING *`,
-    values,
-  );
-
-  return eventEdit.rows[0];
 };
 
 const deleteEventFromDB = async (id: string, userId: number) => {
   validateId(id);
-  const found = await pool.query(
-    `SELECT organizer_id FROM events WHERE id = $1`,
-    [id],
-  );
 
-  if (found.rows.length === 0) {
-    throw new AppError(404, "Event not found");
-  }
+  // Lock the event row so no new booking can be made between
+  // checking for confirmed bookings and deleting the event.
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
-  if (found.rows[0].organizer_id !== userId) {
-    throw new AppError(403, "You can only delete your own events");
-  }
-
-  const booked = await pool.query(
-    `SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,
-    [id],
-  );
-  if (booked.rows.length > 0) {
-    throw new AppError(
-      400,
-      "Cannot delete an event that has confirmed bookings",
+    const found = await client.query(
+      `SELECT organizer_id FROM events WHERE id = $1 FOR UPDATE`,
+      [id],
     );
+
+    if (found.rows.length === 0) {
+      throw new AppError(404, "Event not found");
+    }
+
+    if (found.rows[0].organizer_id !== userId) {
+      throw new AppError(403, "You can only delete your own events");
+    }
+
+    const booked = await client.query(
+      `SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,
+      [id],
+    );
+    if (booked.rows.length > 0) {
+      throw new AppError(
+        400,
+        "Cannot delete an event that has confirmed bookings",
+      );
+    }
+
+    const removeEvent = await client.query(
+      `DELETE FROM events WHERE id = $1`,
+      [id],
+    );
+
+    await client.query("COMMIT");
+    return removeEvent;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
-
-  const removeEvent = await pool.query(`DELETE FROM events WHERE id = $1`, [
-    id,
-  ]);
-
-  return removeEvent;
 };
 
 export const eventService = {
