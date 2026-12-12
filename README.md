@@ -6,7 +6,7 @@ Built with Node.js, TypeScript (strict mode), Express 5 and PostgreSQL through t
 
 ## Links
 
-- **Live API:** https://eventhive-api-oq5t.onrender.com (base path: `/api/v1`)
+- **Live API:** https://eventhive-api-0fup.onrender.com (base path: `/api/v1`)
 - **Interview video:** _add your video link here_
 
 ## Tech stack
