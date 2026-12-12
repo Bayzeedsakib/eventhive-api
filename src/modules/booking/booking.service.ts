@@ -10,18 +10,26 @@ const createBookingIntoDB = async (payload: IBookings, userId: number) => {
   }
   const { event_id, tickets_booked } = payload;
 
+  if (!Number.isInteger(event_id) || event_id <= 0 || event_id > MAX_INT) {
+    throw new AppError(400, "Validation Error", [
+      {
+        field: "event_id",
+        message: "event_id must be a positive whole number",
+      },
+    ]);
+  }
+
   if (
-    !Number.isInteger(event_id) ||
     !Number.isInteger(tickets_booked) ||
-    event_id <= 0 ||
     tickets_booked <= 0 ||
-    event_id > MAX_INT ||
     tickets_booked > MAX_INT
   ) {
-    throw new AppError(
-      400,
-      "event_id and tickets_booked must be positive whole numbers",
-    );
+    throw new AppError(400, "Validation Error", [
+      {
+        field: "tickets_booked",
+        message: "tickets_booked must be a whole number, at least 1",
+      },
+    ]);
   }
 
   const client = await pool.connect();
