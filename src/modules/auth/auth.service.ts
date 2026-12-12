@@ -74,7 +74,7 @@ const userSignupFromDB = async (payload: ISignup) => {
     VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
     RETURNING id, name, email, role, created_at, updated_at
     `,
-    [name, normalizedEmail, hashPassword, role],
+    [name.trim(), normalizedEmail, hashPassword, role],
   );
 
   // console.log({ result: user.rows[0] });

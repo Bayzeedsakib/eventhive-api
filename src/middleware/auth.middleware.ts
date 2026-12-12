@@ -15,11 +15,12 @@ const auth = (...roles: Role[]) => {
         throw new AppError(401, "Unauthorized");
       }
 
-      const parts = authHeader.split(" ");
+      // "Bearer <token>" (any case, extra spaces ok) or just "<token>"
+      const parts = authHeader.trim().split(/\s+/);
       let token: string;
-      if (parts.length === 2 && parts[0] === "Bearer") {
+      if (parts.length === 2 && parts[0].toLowerCase() === "bearer") {
         token = parts[1];
-      } else if (parts.length === 1) {
+      } else if (parts.length === 1 && parts[0] !== "") {
         token = parts[0];
       } else {
         throw new AppError(401, "Unauthorized");

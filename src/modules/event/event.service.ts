@@ -59,6 +59,9 @@ const checkPrice = (price: unknown) => {
   if (price > MAX_PRICE) {
     throw fieldError("price", `price cannot be more than ${MAX_PRICE}`);
   }
+  if (Number(price.toFixed(2)) !== price) {
+    throw fieldError("price", "price can have at most 2 decimal places");
+  }
 };
 
 const createEventIntoDB = async (payload: IEvents, organizerId: number) => {
