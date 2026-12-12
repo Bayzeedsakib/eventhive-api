@@ -23,8 +23,6 @@ const globalErrorHandler = (
   }
 
   // Safety net for values that pass our checks but not the database's:
-  // 22xxx = invalid input data (e.g. 22003 number out of range,
-  // 22001 text too long, 22007/22008 bad date),
   // 23514 = a CHECK constraint failed
   if (typeof err.code === "string" && err.code.startsWith("22")) {
     return res.status(400).json({

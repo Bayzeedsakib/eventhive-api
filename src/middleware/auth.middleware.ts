@@ -15,7 +15,6 @@ const auth = (...roles: Role[]) => {
         throw new AppError(401, "Unauthorized");
       }
 
-      // "Bearer <token>" (any case, extra spaces ok) or just "<token>"
       const parts = authHeader.trim().split(/\s+/);
       let token: string;
       if (parts.length === 2 && parts[0].toLowerCase() === "bearer") {
