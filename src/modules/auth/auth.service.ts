@@ -24,24 +24,44 @@ const userSignupFromDB = async (payload: ISignup) => {
 
   const { name, email, password, role } = payload;
 
-  if (
-    typeof name !== "string" ||
-    name.trim() === "" ||
-    typeof email !== "string" ||
-    email.trim() === "" ||
-    typeof password !== "string" ||
-    password.trim() === ""
-  ) {
-    throw new AppError(400, "Each requirement must be non empty string");
+  if (typeof name !== "string" || name.trim() === "") {
+    throw new AppError(400, "Validation Error", [
+      { field: "name", message: "Name is required" },
+    ]);
+  }
+  if (name.length > 255) {
+    throw new AppError(400, "Validation Error", [
+      { field: "name", message: "Name must be at most 255 characters" },
+    ]);
   }
 
+  if (typeof email !== "string" || email.trim() === "") {
+    throw new AppError(400, "Validation Error", [
+      { field: "email", message: "Email is required" },
+    ]);
+  }
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailPattern.test(email.trim())) {
-    throw new AppError(400, "Invalid email format");
+    throw new AppError(400, "Validation Error", [
+      { field: "email", message: "Invalid email format" },
+    ]);
+  }
+  if (email.trim().length > 255) {
+    throw new AppError(400, "Validation Error", [
+      { field: "email", message: "Email must be at most 255 characters" },
+    ]);
+  }
+
+  if (typeof password !== "string" || password.trim() === "") {
+    throw new AppError(400, "Validation Error", [
+      { field: "password", message: "Password is required" },
+    ]);
   }
 
   if (role !== undefined && !Object.values(USER_ROLE).includes(role)) {
-    throw new AppError(400, "Role must be attendee or organizer");
+    throw new AppError(400, "Validation Error", [
+      { field: "role", message: "Role must be attendee or organizer" },
+    ]);
   }
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -77,13 +97,15 @@ const userLoginFromDb = async (payload: ILogin) => {
   }
   const { email, password } = payload;
 
-  if (
-    typeof email !== "string" ||
-    email.trim() === "" ||
-    typeof password !== "string" ||
-    password.trim() === ""
-  ) {
-    throw new AppError(400, "Each requirement must be non empty string");
+  if (typeof email !== "string" || email.trim() === "") {
+    throw new AppError(400, "Validation Error", [
+      { field: "email", message: "Email is required" },
+    ]);
+  }
+  if (typeof password !== "string" || password.trim() === "") {
+    throw new AppError(400, "Validation Error", [
+      { field: "password", message: "Password is required" },
+    ]);
   }
 
   const normaLizedEmail = email.trim().toLocaleLowerCase();
